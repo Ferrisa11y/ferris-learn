@@ -13,4 +13,4 @@ It is one file, `index.html`, with no build step.
 Settings, then Pages, then Branch: `main`, then Save.
 
 ## Licence
-Code and lessons: MIT (`LICENSE`). OpenDyslexic font: see `licences/`.
+Code and lessons: GNU GPLv3 (`LICENSE`). OpenDyslexic font: see `licences/`.
