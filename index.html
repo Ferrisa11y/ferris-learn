@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-ferris-site="1">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -30,7 +30,6 @@ progress{width:100%;accent-color:var(--acc);height:.8rem}
 .soft{color:var(--soft);font-size:.9em}a{color:var(--acc)}
 .skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:1rem;background:var(--card);padding:.5rem;z-index:30}
 #fab{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));width:60px;height:60px;border-radius:50%;padding:10px;background:var(--acc);color:var(--on);border:3px solid var(--on);box-shadow:0 4px 14px #0006;z-index:20}
-#panel{position:fixed;right:1rem;bottom:calc(5.5rem + env(safe-area-inset-bottom,0px));width:min(24rem,calc(100vw - 2rem));max-height:calc(100% - 7rem);overflow:auto;z-index:20;margin:0;box-shadow:0 8px 30px #0006}
 #tint{position:fixed;inset:0;pointer-events:none;z-index:15}
 #ruler{position:fixed;left:0;right:0;height:3.2em;top:40%;pointer-events:none;z-index:16;border-block:3px solid var(--acc);box-shadow:0 0 0 100vmax #0006}
 .focus .extra{display:none}
@@ -48,7 +47,6 @@ progress{width:100%;accent-color:var(--acc);height:.8rem}
 <div class="soft" id="count"></div>
 <p><label>Lesson <select id="nav"></select></label></p>
 </div>
-<div id="timer" class="row" hidden><button id="tbtn">Start 5-minute sprint</button><span id="tleft" role="status"></span></div>
 <section id="lesson" class="card" tabindex="-1"></section>
 <details class="card extra"><summary>Back up or move your progress</summary><p>Press Show code, then copy the text in the box and keep it. To restore, paste it in the box and press Load code.</p><textarea id="code" rows="3" style="width:100%" aria-label="Progress code"></textarea><div class="row"><button id="exp">Show code</button><button id="imp">Load code</button></div><p id="msg" role="status"></p></details>
 <section class="card"><h2>Write code: 10 challenges</h2>
@@ -62,17 +60,14 @@ progress{width:100%;accent-color:var(--acc);height:.8rem}
 <footer class="soft"><a href="https://github.com/StuffzEZ/ferris-learn/issues/new" target="_blank" rel="noopener">Suggest an improvement on GitHub</a></footer>
 </main>
 <div id="tint" aria-hidden="true"></div><div id="ruler" aria-hidden="true" hidden></div>
-<div id="panel" class="card" role="dialog" aria-label="Accessibility settings" hidden>
 <h2>Accessibility</h2><p>Presets</p><div class="row" id="presets"></div>
 <p>Options</p><div class="row" id="opts"></div>
-<div class="row"><button id="smaller" aria-label="Smaller text">A−</button><button id="bigger" aria-label="Bigger text">A+</button></div>
 <p><label>Font <select id="font"><option value="">Lexend</option><option value="legible">Atkinson Hyperlegible</option><option value="dyslexic">OpenDyslexic</option></select></label></p>
 <p><label>Line spacing <select id="lh"><option value="1.65">Normal</option><option value="2">Wide</option><option value="2.4">Very wide</option></select></label></p>
 <p><label>Colour overlay <select id="tc"><option value="">None</option><option value="#ffd800">Yellow</option><option value="#ff8a3d">Peach</option><option value="#ff5fa2">Pink</option><option value="#35c46a">Green</option><option value="#2f9bff">Blue</option><option value="#9b6bff">Purple</option></select></label></p>
 <p><label>Overlay strength <input type="range" id="ts" min="5" max="35"></label></p>
 <div class="row"><button id="rul">Reading ruler</button><button id="con">High contrast</button><button id="reset">Reset</button><button id="close">Close</button></div>
 </div>
-<button id="fab" aria-label="Accessibility settings" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4" r="1.6"/><path d="M4 8l8 2 8-2M12 10v5l-4 6M12 15l4 6"/></svg></button>
 <script>
 const L=[
 ["Hello, Rust","Every Rust program starts in a function called main. println! prints a line of text.",'fn main() {\n    println!("Hello!");\n}',"What does this program print?",["Hello!","main","println"],0,"The text inside the quotes is printed."],
@@ -292,7 +287,7 @@ const C=[
 ["Stack","Build a generic Stack<T> with new, push and pop.","// your code here",'struct Stack<T> { items: Vec<T> }\nimpl<T> Stack<T> {\n    fn new() -> Self { Stack { items: Vec::new() } }\n    fn push(&mut self, x: T) { self.items.push(x) }\n    fn pop(&mut self) -> Option<T> { self.items.pop() }\n}'],
 ["Parallel sum","Add up two vectors on two threads and return the combined total.","fn both(a: Vec<i32>, b: Vec<i32>) -> i32 {\n\n}",'let h = std::thread::spawn(move || a.iter().sum::<i32>());\nlet second: i32 = b.iter().sum();\nh.join().unwrap() + second']
 ];
-const O={short:"Short reading",steps:"One step at a time",literal:"Show what happens next",focus:"Focus view",calm:"No motion",spacing:"Wider spacing",sprint:"Sprint timer",cheer:"Celebrate wins"};
+const O={short:"Short reading",steps:"One step at a time",literal:"Show what happens next",focus:"Focus view",calm:"No motion",spacing:"Wider spacing",cheer:"Celebrate wins"};
 const P={Standard:[],ADHD:["short","steps","sprint","cheer"],Autism:["literal","calm"],AuDHD:["steps","literal","calm","sprint"],Focus:["steps","focus","calm"]};
 const KEY="ferris-steps";
 let S={on:{},size:17,done:[],at:0},step=0,end=0,tick;
@@ -301,23 +296,10 @@ const $=id=>document.getElementById(id);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
 function btn(text,fn,pressed,cls){const b=document.createElement("button");b.textContent=text;b.onclick=fn;if(pressed!==undefined)b.setAttribute("aria-pressed",pressed);if(cls)b.className=cls;return b}
-function chrome(){
-  const r=document.documentElement;
-  ["focus","calm","spacing"].forEach(k=>r.classList.toggle(k,!!S.on[k]));
-  r.style.setProperty("--size",S.size+"px");r.style.fontSize=S.size+"px";
-  const active=Object.keys(O).filter(k=>S.on[k]).join();
-  $("presets").replaceChildren(...Object.entries(P).map(([n,v])=>btn(n,()=>{S.on=Object.fromEntries(v.map(k=>[k,true]));step=0;draw()},Object.keys(O).filter(k=>v.includes(k)).join()===active)));
-  $("opts").replaceChildren(...Object.entries(O).map(([k,n])=>btn(n,()=>{S.on[k]=!S.on[k];step=0;draw()},!!S.on[k])));
-  window.refreshGoals?.();
-  $("nav").replaceChildren(...ORDER.map((i,n)=>new Option((S.done.includes(i)?"✓ ":"")+(n+1)+". "+L[i][0],i,false,i===S.at)));
-  $("bar").max=L.length;$("bar").value=S.done.length;$("count").textContent=S.done.length+" of "+L.length+" lessons finished";
-  $("timer").hidden=!S.on.sprint;
-  if(!S.on.sprint)stop();
-}
-function go(i){S.at=i;step=0;draw();$("lesson").focus()}
+  function go(i){S.at=i;step=0;draw();$("lesson").focus()}
 function speechSynthesisStop(){if(window.speechSynthesis)speechSynthesis.cancel()}
 function draw(){
-  speechSynthesisStop();chrome();save();
+  speechSynthesisStop();save();
   const [title,text,code,q,opts,right,why,task,ans]=L[S.at],box=$("lesson"),steps=S.on.steps,i0=S.at,pos=ORDER.indexOf(i0);
   const [brief,more]=text.split("|");
   const read=`<p>${esc(brief)}</p>`+(more?(S.on.short?`<details><summary>Show more detail</summary><p>${esc(more)}</p></details>`:`<p>${esc(more)}</p>`):"");
@@ -339,7 +321,6 @@ function draw(){
     if(!ok)return;
     got[n]=true;
     if(got[0]&&got[1]&&!S.done.includes(i0)){S.done.push(i0);el.textContent+=" Lesson finished."}
-    chrome();save();
   }
   opts.forEach((o,i)=>a.append(btn(o,()=>mark(0,i===right,$("fb"),"Correct. "+why,"Not this one. Look at the code, then try another."),undefined,"opt")));
   const norm=x=>x.replace(/\s+/g,"").replace(/;$/,"");
@@ -350,17 +331,6 @@ $("nav").onchange=e=>go(+e.target.value);
 $("exp").onclick=()=>{$("code").value=JSON.stringify(S);$("code").select();$("msg").textContent="Copy the selected text."};
 $("imp").onclick=()=>{try{const d=JSON.parse($("code").value);if(!Array.isArray(d.done))throw 0;
   S={on:d.on||{},size:+d.size||17,done:d.done.filter(n=>L[n]),at:L[d.at]?d.at:0,got:d.got||{},goals:d.goals||{},goal:d.goal,early:d.early,font:d.font,lh:d.lh,tint:d.tint,ts:d.ts,ruler:d.ruler,contrast:d.contrast,mine:d.mine||{},ch:Array.isArray(d.ch)?d.ch:[]};challenge();step=0;draw();look();goal=G[S.goal]?S.goal:goal;goals();$("msg").textContent="Progress loaded."}catch(e){$("msg").textContent="That code did not work. Paste the whole code and try again."}};
-function stop(){clearInterval(tick);end=0;$("tbtn").textContent="Start 5-minute sprint";$("tleft").textContent=""}
-$("tbtn").onclick=()=>{
-  if(end){stop();return}
-  end=Date.now()+300000;$("tbtn").textContent="Stop timer";
-  const show=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));
-    if(!s){stop();$("tleft").textContent="Sprint done. Take a short break if you want one.";return}
-    $("tleft").textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0")+" left"};
-  show();tick=setInterval(show,1000);
-};
-$("smaller").onclick=()=>{S.size=Math.max(14,S.size-2);draw()};
-$("bigger").onclick=()=>{S.size=Math.min(25,S.size+2);draw()};
 draw();
 let ci=0,busy=false;S.mine||={};S.ch||=[];
 function challenge(){
@@ -396,9 +366,6 @@ for(const [id,k] of [["font","font"],["lh","lh"],["tc","tint"],["ts","ts"]])$(id
 $("rul").onclick=()=>{S.ruler=!S.ruler;look()};
 $("con").onclick=()=>{S.contrast=!S.contrast;look()};
 $("reset").onclick=()=>{Object.assign(S,{on:{},size:17,font:"",lh:"1.65",tint:"",ts:15,ruler:false,contrast:false});step=0;draw();look()};
-const panel=(open)=>{$("panel").hidden=!open;$("fab").setAttribute("aria-expanded",open);(open?$("presets").firstChild:$("fab")).focus()};
-$("fab").onclick=()=>panel($("panel").hidden);$("close").onclick=()=>panel(false);
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("panel").hidden)panel(false)});
 // keep keyboard focus when preset and option buttons are redrawn
 for(const id of ["presets","opts"])$(id).addEventListener("click",e=>{const t=e.target.textContent;queueMicrotask(()=>[...$(id).children].find(x=>x.textContent===t)?.focus())},true);
 const rule=y=>{$("ruler").style.top=(y-28)+"px"};
@@ -429,6 +396,285 @@ function goals(){
 }
 $("early").onclick=()=>{S.early=true;save();goals()};window.refreshGoals=goals;
 goals();
+
+// Knowledge retention: random questions and mini-quizzes
+const QUIZ_INTERVAL = 5; // quiz every 5 lessons
+const QUESTION_INTERVAL = 3; // question every 3 lessons
+let lessonsSinceQuiz = 0;
+let lessonsSinceQuestion = 0;
+let askedQuestions = new Set();
+let quizHistory = JSON.parse(localStorage.getItem("ferris-quiz-history")||"[]");
+
+function getLessonIndex() {
+  return S.at !== undefined ? S.at : 0;
+}
+
+function getLessonsCompleted() {
+  return S.done || [];
+}
+
+function getLessonByIndex(index) {
+  if (index >= 0 && index < L.length) {
+    return L[index];
+  }
+  return null;
+}
+
+function getRandomPastLesson(index, excludeCurrent = true) {
+  const completed = getLessonsCompleted();
+  // Get all lessons before the current one that haven't been quizzed
+  const available = [];
+  for (let i = 0; i < index; i++) {
+    if (completed.includes(i) && !askedQuestions.has(i)) {
+      available.push(i);
+    }
+  }
+  // If no unquizzed lessons available, reset and ask all
+  if (available.length === 0 && completed.length > 0) {
+    askedQuestions = new Set();
+    quizHistory = JSON.parse(localStorage.getItem("ferris-quiz-history")||"[]");
+    for (let i = 0; i < index; i++) {
+      if (completed.includes(i)) {
+        available.push(i);
+      }
+    }
+  }
+  if (available.length === 0) return null;
+  const randomIdx = Math.floor(Math.random() * available.length);
+  return available[randomIdx];
+}
+
+function askRandomQuestion() {
+  const currentIndex = getLessonIndex();
+  const completed = getLessonsCompleted();
+  
+  if (completed.length === 0) return;
+  
+  // Try to get a random past lesson
+  let pastIndex = getRandomPastLesson(currentIndex);
+  
+  // If no past lesson available from before current, try after current but within completed
+  if (!pastIndex && completed.length > 1) {
+    const afterCurrent = completed.filter(i => i > currentIndex);
+    if (afterCurrent.length > 0) {
+      pastIndex = afterCurrent[Math.floor(Math.random() * afterCurrent.length)];
+    }
+  }
+  
+  if (!pastIndex) return;
+  
+  askedQuestions.add(pastIndex);
+  const lesson = getLessonByIndex(pastIndex);
+  if (!lesson) return;
+  
+  // Create question from lesson data
+  // Lessons have: [title, text, code, question, options, right, why, typing task, answer]
+  const question = lesson[3] || `What did you learn in "${lesson[0]}"?`;
+  const options = lesson[5] || ["Yes", "No", "Maybe"];
+  const correctAnswer = lesson[6] || options[0];
+  
+  // Show the question
+  const existingQ = document.getElementById("knowledge-question");
+  if (existingQ) existingQ.remove();
+  
+  const questionEl = document.createElement("div");
+  questionEl.id = "knowledge-question";
+  questionEl.style.cssText = "margin: 1rem 0; padding: 1rem; background: #f0f8ff; border: 1px solid #3b82f6; border-radius: 4px;";
+  questionEl.innerHTML = `
+    <p><strong>Knowledge Check:</strong> ${question}</p>
+    <div class="row">
+      ${options.map((opt, i) => `
+        <label><input type="radio" name="knowledge-answer" value="${i}" ${i === 0 ? 'checked' : ''}> ${opt}</label>
+      `).join('')}
+    </div>
+    <button id="knowledge-submit" style="margin-top: 0.5rem;">Submit</button>
+  `;
+  
+  // Insert after the lesson title
+  const lessonTitle = $("lesson").querySelector("h2");
+  if (lessonTitle) {
+    lessonTitle.parentNode.insertBefore(questionEl, lessonTitle.nextSibling);
+  } else {
+    $("lesson").insertBefore(questionEl, $("lesson").firstChild);
+  }
+  
+  // Handle submit
+  const submitBtn = questionEl.querySelector("#knowledge-submit");
+  submitBtn.onclick = () => {
+    const selected = questionEl.querySelector('input[name="knowledge-answer"]:checked');
+    if (!selected) return;
+    
+    const selectedIdx = parseInt(selected.value);
+    const isCorrect = options[selectedIdx] === correctAnswer;
+    
+    // Provide feedback
+    questionEl.innerHTML = `
+      <p${isCorrect ? ' style="color: green"' : ' style="color: red"'}>${isCorrect ? "Correct!" : `Wrong. The correct answer was: ${correctAnswer}`}</p>
+      ${isCorrect ? '' : `<p>${lesson[6] || "Here's why: "}${lesson[6] || ""}</p>`}
+    `;
+    
+    // Save progress
+    saveQuizHistory(pastIndex, isCorrect);
+    
+    // Remove after a moment or keep for review
+    
+  };
+}
+
+function saveQuizHistory(lessonIndex, correct) {
+  quizHistory.push({
+    lessonIndex,
+    correct,
+    timestamp: new Date().toISOString()
+  });
+  // Keep only last 20 quiz entries
+  if (quizHistory.length > 20) quizHistory = quizHistory.slice(-20);
+  localStorage.setItem("ferris-quiz-history", JSON.stringify(quizHistory));
+  
+  // Track which lessons have been asked
+  askedQuestions.add(lessonIndex);
+  
+  // Update quiz history display
+  updateQuizStats();
+}
+
+function updateQuizStats() {
+  const completed = getLessonsCompleted();
+  const totalQuizzed = quizHistory.length;
+  const correctCount = quizHistory.filter(q => q.correct).length;
+  const accuracy = totalQuizzed > 0 ? (correctCount / totalQuizzed * 100).toFixed(0) : 0;
+  
+  let statsEl = document.getElementById("quiz-stats");
+  if (!statsEl) {
+    statsEl = document.createElement("div");
+    statsEl.id = "quiz-stats";
+    statsEl.style.cssText = "margin: 1rem 0; font-size: 0.8rem; color: #666;";
+    statsEl.innerHTML = `
+      <p>Quiz History: ${totalQuizzed} questions asked, ${accuracy}% correct</p>
+    `;
+    const progressBar = $("bar").parentNode;
+    if (progressBar) {
+      progressBar.insertBefore(statsEl, $("bar"));
+    }
+  } else {
+    statsEl.innerHTML = `
+      <p>Quiz History: ${totalQuizzed} questions asked, ${accuracy}% correct</p>
+    `;
+  }
+}
+
+function runMiniQuiz() {
+  const completed = getLessonsCompleted();
+  if (completed.length < 3) return; // Need at least 3 lessons for a quiz
+  
+  // Pick a random lesson from completed ones
+  const randomIdx = completed[Math.floor(Math.random() * completed.length)];
+  const lesson = getLessonByIndex(randomIdx);
+  if (!lesson) return;
+  
+  askedQuestions.add(randomIdx);
+  
+  // Create quiz
+  const existingQ = document.getElementById("knowledge-question");
+  if (existingQ) existingQ.remove();
+  
+  // Determine what type of question to ask
+  // Use the lesson's built-in question if available, or create one
+  let question, options, correct;
+  
+  if (lesson[3]) {
+    // Lesson has a built-in question
+    question = lesson[3];
+    options = lesson[5] || ["Option A", "Option B", "Option C"];
+    correct = lesson[6] || options[0];
+  } else {
+    // Create a question from the lesson content
+    const brief = lesson[1] || "";
+    const code = lesson[2] || "";
+    question = `In "${lesson[0]}", what was the main concept?`;
+    options = ["Reading code", "Writing code", "Understanding types", "Debugging"];
+    correct = "Reading code";
+  }
+  
+  const quizEl = document.createElement("div");
+  quizEl.id = "knowledge-question";
+  quizEl.style.cssText = "margin: 1rem 0; padding: 1rem; background: #e0f7fa; border: 1px solid; border-color: #00bcd4; border-radius: 4px;";
+  quizEl.innerHTML = `
+    <p><strong>Mini Quiz</strong></p>
+    <p>${question}</p>
+    <div class="row">
+      ${options.map((opt, i) => `
+        <label><input type="radio" name="quiz-answer" value="${i}" ${i === 0 ? 'checked' : ''}> ${opt}</label>
+      `).join('')}
+    </div>
+    <div class="row" style="margin-top: 0.5rem;">
+      <button id="quiz-submit">Submit Answer</button>
+      <button id="quiz-skip">Skip</button>
+    </div>
+  `;
+  
+  const lessonTitle = $("lesson").querySelector("h2");
+  if (lessonTitle) {
+    lessonTitle.parentNode.insertBefore(quizEl, lessonTitle.nextSibling);
+  } else {
+    $("lesson").insertBefore(quizEl, $("lesson").firstChild);
+  }
+  
+  // Handle submit
+  const submitBtn = quizEl.querySelector("#quiz-submit");
+  const skipBtn = quizEl.querySelector("#quiz-skip");
+  
+  submitBtn.onclick = () => {
+    const selected = quizEl.querySelector('input[name="quiz-answer"]:checked');
+    if (!selected) return;
+    
+    const selectedIdx = parseInt(selected.value);
+    const isCorrect = options[selectedIdx] === correct;
+    
+    saveQuizHistory(randomIdx, isCorrect);
+    
+    quizEl.innerHTML = `
+      <p${isCorrect ? ' style="color: green"' : ' style="color: red"'}>${isCorrect ? "Correct!" : `Wrong. The correct answer was: ${correct}`}</p>
+    `;
+    
+    
+  };
+  
+  skipBtn.onclick = () => {
+    quizEl.remove();
+  };
+}
+
+// Integrate with existing draw() function - add knowledge checks after lessons
+const originalDraw = window.draw;
+window.draw = function() {
+  originalDraw();
+  
+  const currentIndex = getLessonIndex();
+  lessonsSinceQuiz++;
+  lessonsSinceQuestion++;
+  
+  // Ask random question every few lessons
+  if (lessonsSinceQuestion >= QUESTION_INTERVAL) {
+    lessonsSinceQuestion = 0;
+    // Only ask if not already in a quiz
+    if (!document.getElementById("knowledge-question")) {
+      askRandomQuestion();
+    }
+  }
+  
+  // Run mini-quiz at intervals
+  if (lessonsSinceQuiz >= QUIZ_INTERVAL && !document.getElementById("knowledge-question")) {
+    lessonsSinceQuiz = 0;
+    runMiniQuiz();
+  }
+};
+
+// Initialize on load
+window.addEventListener("load", () => {
+  // Set up interval checks
+});
 </script>
+<script src="ferris.js"></script>
 </body>
 </html>
