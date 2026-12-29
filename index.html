@@ -405,6 +405,15 @@ let lessonsSinceQuestion = 0;
 let askedQuestions = new Set();
 let quizHistory = JSON.parse(localStorage.getItem("ferris-quiz-history")||"[]");
 
+// Load persisted knowledge retention state
+const storedState = localStorage.getItem("ferris-knowledge-state");
+if (storedState) {
+  const state = JSON.parse(storedState);
+  lessonsSinceQuiz = state.lessonsSinceQuiz ?? 0;
+  lessonsSinceQuestion = state.lessonsSinceQuestion ?? 0;
+  askedQuestions = new Set(state.askedQuestions || []);
+}
+
 function getLessonIndex() {
   return S.at !== undefined ? S.at : 0;
 }
@@ -516,7 +525,8 @@ function askRandomQuestion() {
     // Save progress
     saveQuizHistory(pastIndex, isCorrect);
     
-    // Remove after a moment or keep for review
+       // Remove question after a moment for clean UI
+       setTimeout(() => { questionEl.remove(); }, 3000);
     
   };
 }
@@ -561,6 +571,16 @@ function updateQuizStats() {
       <p>Quiz History: ${totalQuizzed} questions asked, ${accuracy}% correct</p>
     `;
   }
+  saveKnowledgeState();
+}
+
+function saveKnowledgeState() {
+  const state = {
+    lessonsSinceQuiz,
+    lessonsSinceQuestion: lessonsSinceQuestion % QUESTION_INTERVAL,
+    askedQuestions: Array.from(askedQuestions)
+  };
+  localStorage.setItem("ferris-knowledge-state", JSON.stringify(state));
 }
 
 function runMiniQuiz() {
@@ -641,6 +661,7 @@ function runMiniQuiz() {
   };
   
   skipBtn.onclick = () => {
+     saveQuizHistory(randomIdx, false); // Mark as skipped/incorrect
     quizEl.remove();
   };
 }
@@ -661,12 +682,14 @@ window.draw = function() {
     if (!document.getElementById("knowledge-question")) {
       askRandomQuestion();
     }
+      saveKnowledgeState();
   }
   
   // Run mini-quiz at intervals
   if (lessonsSinceQuiz >= QUIZ_INTERVAL && !document.getElementById("knowledge-question")) {
     lessonsSinceQuiz = 0;
     runMiniQuiz();
+      saveKnowledgeState();
   }
 };
 
