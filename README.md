@@ -1,2 +1,16 @@
-# ferris-learn
-Accessible Rust learning site with 45 base lessons, coding challenges, 5 goal paths (CLI, Tauri, OS dev, web backend, Bevy), and neurodivergent modes. More languages soon. GPLv3.
+<img src="logo.svg" width="96" alt="Ferris logo">
+
+# Ferris Learn
+
+Learn Rust in 45 short lessons, with code challenges, goal paths and accessibility settings.
+It is one file, `index.html`, with no build step.
+
+- Progress saves in your browser. Use **Back up or move your progress** to move it.
+- **Mark my code** (AI marking) only works in the version hosted on Claude.
+- The lesson code examples have not all been compiled. Please report mistakes in Issues.
+
+## Publish with GitHub Pages
+Settings, then Pages, then Branch: `main`, then Save.
+
+## Licence
+Code and lessons: MIT (`LICENSE`). OpenDyslexic font: see `licences/`.
